@@ -24,7 +24,7 @@ class UsersSeeder extends Seeder
         $predefinedUsers = [
             [
                 'email' => 'yeka@mail.ugm.ac.id',
-                'password' => '123123',
+                'password' => ' ',
                 'no_hp' => '081234567890',
                 'level' => 'asesi',
             ],
@@ -63,6 +63,12 @@ class UsersSeeder extends Seeder
                 'password' => '123123',
                 'no_hp' => '085678901226',
                 'level' => 'admin',
+            ],
+            [
+                'email' => 'budi@mail.ugm.ac.id',
+                'password' => 'budi123',
+                'no_hp' => '081234567899',
+                'level' => 'asesi',
             ],
 
             // Account for automation testing purposes

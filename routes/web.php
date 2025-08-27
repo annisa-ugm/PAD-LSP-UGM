@@ -1,29 +1,45 @@
 <?php
+
+use App\Http\Controllers\Admin\BidangKompetensiPageController;
+use App\Http\Controllers\Admin\ManajemenAssignAsesiToAsesor\AsesiPengajuanPageController;
 use App\Http\Controllers\Admin\ManajemenEvent\EventController;
+use App\Http\Controllers\Admin\ManajemenPengguna\AdminUserController;
+use App\Http\Controllers\Admin\ManajemenPengguna\AsesorController;
+use App\Http\Controllers\Admin\ManajemenPengguna\KompetensiTeknisController;
+use App\Http\Controllers\Admin\ManajemenPengguna\PenggunaPageController;
+use App\Http\Controllers\Admin\ManajemenSkema\RencanaAsesmenController;
+use App\Http\Controllers\Admin\ManajemenSkema\SkemaPageController;
+use App\Http\Controllers\Admin\ManajemenTUK\PenanggungJawabController;
+use App\Http\Controllers\Admin\ManajemenTUK\TukController;
+use App\Http\Controllers\Admin\ManajemenUnitKompetensi\UnitKompetensiPageController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AK04Controller;
+use App\Http\Controllers\AsesiController;
+use App\Http\Controllers\Asesor\FRAK04Controller;
+use App\Http\Controllers\Asesor\HasilAsesmenController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\IA02ContentController;
+use App\Http\Controllers\IA02TugasController;
+use App\Http\Controllers\FileUploadController;
+use App\Http\Controllers\LoginRegisterController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\PengajuanController;
+use App\Http\Controllers\SwaggerController;
+use App\Http\Controllers\TempImageController;
+use App\Http\Controllers\TugasPesertaController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PasswordResetController;
-use App\Http\Controllers\AsesiController;
-use App\Http\Controllers\PengajuanController;
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\LoginRegisterController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\Admin\ManajemenAssignAsesiToAsesor\AsesiPengajuanPageController;
-use App\Http\Controllers\Admin\ManajemenSkema\SkemaPageController;
-use App\Http\Controllers\Admin\ManajemenUnitKompetensi\UnitKompetensiPageController;
-use App\Http\Controllers\Admin\ManajemenSkema\RencanaAsesmenController;
-use App\Http\Controllers\Admin\ManajemenPengguna\PenggunaPageController;
-use App\Http\Controllers\Admin\ManajemenPengguna\AsesorController;
-use App\Http\Controllers\Admin\ManajemenPengguna\AdminUserController;
-use App\Http\Controllers\Admin\ManajemenPengguna\KompetensiTeknisController;
-use App\Http\Controllers\Admin\ManajemenTUK\TukController;
-use App\Http\Controllers\Admin\ManajemenTUK\PenanggungJawabController;
-use App\Http\Controllers\SwaggerController;
+use App\Http\Controllers\SoalController;
 
 
 // API Documentation
 Route::get('api/documentation', [SwaggerController::class, 'index'])
     ->name('l5-swagger.default.api');
+
+// Test routes
+Route::get('/test-custom-resize', function () {
+    return view('test-custom-resize');
+})->name('test.custom.resize');
 
 // Level: user
 Route::middleware(['role:user'])->prefix('user')->group(function () {
@@ -75,6 +91,17 @@ Route::middleware(['role:admin'])->prefix('admin')->group(function () {
 
     // Dashboard Admin
     Route::get('/home-admin', [AdminController::class, 'index'])->name('home-admin');
+    
+    Route::prefix('soal')->name('admin.soal.')->group(function () {
+        Route::get('/', [SoalController::class, 'index'])->name('index');
+        Route::get('/by-skema/{skema}', [SoalController::class, 'getSoalBySkema'])->name('bySkema');
+        Route::get('create', [SoalController::class, 'create'])->name('create');
+        Route::post('create', [SoalController::class, 'store'])->name('store');
+        Route::get('{kode_soal}', [SoalController::class, 'show'])->name('show');
+        Route::get('{kode_soal}/edit', [SoalController::class, 'edit'])->name('edit');
+        Route::put('{kode_soal}', [SoalController::class, 'update'])->name('update');
+        Route::delete('{kode_soal}', [SoalController::class, 'destroy'])->name('destroy');
+    });
 
     // Manajemen Skema
     Route::prefix('skema')->name('admin.skema.')->group(function () {
@@ -93,6 +120,15 @@ Route::middleware(['role:admin'])->prefix('admin')->group(function () {
         Route::post('create', [UnitKompetensiPageController::class, 'storeDataUk'])->name('store');
         Route::get('{id}/edit', [UnitKompetensiPageController::class, 'editDataUk'])->name('edit');
         Route::put('{id}/update', [UnitKompetensiPageController::class, 'updateDataUk'])->name('update');
+    });
+
+    Route::prefix('bidang-kompetensi')->name('admin.bidang-kompetensi.')->group(function () {
+        Route::get('/', [BidangKompetensiPageController::class, 'indexDataBidangKompetensi'])->name('index');
+        Route::get('create', [BidangKompetensiPageController::class, 'createDataBidangKompetensi'])->name('create');
+        Route::post('create', [BidangKompetensiPageController::class, 'storeDataBidangKompetensi'])->name('store');
+        Route::get('{id}/edit', [BidangKompetensiPageController::class, 'editDataBidangKompetensi'])->name('edit');
+        Route::put('{id}/update', [BidangKompetensiPageController::class, 'updateDataBidangKompetensi'])->name('update');
+        Route::delete('delete/{id}', [BidangKompetensiPageController::class, 'destroyDataBidangKompetensi'])->name('delete');
     });
 
     // Manajemen Rencana Asesmen
@@ -150,6 +186,9 @@ Route::middleware(['role:admin'])->prefix('admin')->group(function () {
         // Dashboard Pengguna (Main view)
         Route::get('/', [PenggunaPageController::class, 'index'])->name('index');
         Route::get('tambah-pengguna', [PenggunaPageController::class, 'create'])->name('create');
+
+        // Bidang Kompetensi Management
+        Route::post('bidang-kompetensi/create', [PenggunaPageController::class, 'createBidangKompetensi'])->name('bidang-kompetensi.create');
 
         // Admin User Management
         Route::prefix('admin')->name('admin.')->group(function () {
@@ -216,8 +255,30 @@ Route::middleware(['role:asesi'])->prefix('asesi')->group(function () {
     Route::prefix('fr')->name('asesi.fr.')->group(function () {
         Route::view('/ak1', 'home/home-asesi/FRAK-01/frak01')->name('ak1');
         Route::view('/ak3', 'home/home-asesi/FRAK-03/frak3')->name('ak3');
-        Route::view('/ia2', 'home/home-asesi/FRIA-02/soal-praktek-upload-jawaban')->name('ia2');
+        // Route::view('/ia2/hasil', 'home/home-asesi/FRIA-02/hasilv')->name('ia2.hasil');
+        // Route::view('/ia2', 'home/home-asesi/FRIA-02/soal-praktek-upload-jawaban')->name('ia2');
     });
+
+    // FRIA-02
+    Route::get('/ia2', [AsesiController::class, 'fria2'])->name('asesi.fr.ia2');
+    Route::get('/ia2/{id}', [AsesiController::class, 'detail_fria02'])->name('asesi.fr.ia2.detail');
+    Route::get('/ia2/soal/{id}', [AsesiController::class, 'soal_praktek_fria02'])->name('asesi.fr.ia2.soal');
+
+    // IA02 Tugas Management
+    Route::prefix('tugas')->name('asesi.tugas.')->group(function () {
+        Route::get('/soal-praktek', [IA02TugasController::class, 'soalPraktek'])->name('soal-praktek');
+        Route::post('/store', [IA02TugasController::class, 'store'])->name('store');
+        Route::get('/{id}', [IA02TugasController::class, 'show'])->name('show');
+        Route::delete('/{id}', [IA02TugasController::class, 'destroy'])->name('destroy');
+        Route::get('/{id}/download', [IA02TugasController::class, 'downloadFile'])->name('download');
+        Route::get('/data/json', [IA02TugasController::class, 'getTasks'])->name('data');
+    });
+
+    // FRAK-04
+    Route::get('/frak04', [AK04Controller::class, 'index'])->name('asesi.frak04');
+    Route::post('/frak04', [AK04Controller::class, 'storeBanding'])->name('store.banding.asesi');
+
+
 
     // Jadwal Uji Kompetensi
     Route::view('/jadwal-uji-kompetensi', 'home/home-asesi/APL-02/jadwal-uji-kompetensi')->name('asesi.jadwal-uji-kompetensi');
@@ -229,8 +290,13 @@ Route::middleware(['role:asesi'])->prefix('asesi')->group(function () {
     Route::post('/logout', function () {
         Auth::logout();
         return redirect('/login');
-    })->name('logout');
+    })->name('asesi.logout');
 });
+
+// Temporary test route for FRIA02 without middleware (remove in production)
+Route::get('/test-fria02', function () {
+    return view('home/home-asesor/fria02-asesor');
+})->name('test-fria02');
 
 
 //Level: asesor
@@ -263,6 +329,8 @@ Route::middleware(['role:asesor'])->prefix('asesor')->group(function () {
         return view('home/home-asesor/frak01-asesor');
     })->name('frak01-asesor');
 
+    Route::get('/frak01/pdf/{id_asesi}', [\App\Http\Controllers\FRAK01Controller::class, 'generatePdf'])->name('frak01-print');
+
     Route::get('/konsulprauji', function () {
         return view('home/home-asesor/konsul-prauji');
     })->name('konsul-prauji-asesor');
@@ -270,6 +338,8 @@ Route::middleware(['role:asesor'])->prefix('asesor')->group(function () {
     Route::get('/frmapa01', function () {
         return view('home/home-asesor/frmapa01');
     })->name('frmapa01-asesor');
+
+    Route::get('/frmapa01/pdf/{id_asesi}', [\App\Http\Controllers\MAPA01Controller::class, 'generatePdf'])->name('mapa01-print');
 
     Route::get('/frmapa02', function () {
         return view('home/home-asesor/frmapa02');
@@ -282,10 +352,11 @@ Route::middleware(['role:asesor'])->prefix('asesor')->group(function () {
     Route::get('/frak07', function () {
         return view('home/home-asesor/frak07-asesor');
     })->name('frak07-asesor');
+    Route::get('/frak07/pdf/{id_asesi}', [\App\Http\Controllers\FRAK07Controller::class, 'generatePdf'])->name('frak07-print');
 
-    Route::get('/fria01', function () {
-        return view('home/home-asesor/fria01-asesor');
-    })->name('fria01-asesor');
+    Route::get('/fria01', [\App\Http\Controllers\IA01Controller::class, 'index'])->name('fria01-asesor');
+    Route::post('/fria01/store', [\App\Http\Controllers\Fria01Controller::class, 'store'])->name('fria01.store');
+    Route::get('/fria01/pdf/{id_asesi}', [\App\Http\Controllers\IA01Controller::class, 'generatePdf'])->name('fria01.pdf');
 
     Route::get('/fria02', function () {
         return view('home/home-asesor/fria02-asesor');
@@ -299,13 +370,18 @@ Route::middleware(['role:asesor'])->prefix('asesor')->group(function () {
         return view('home/home-asesor/fria05-asesor');
     })->name('fria05-asesor');
 
-    Route::get('/fria07', function () {
-        return view('home/home-asesor/fria07-asesor');
-    })->name('fria07-asesor');
+    Route::get('/fria07', [\App\Http\Controllers\IA07Controller::class, 'index'])->name('fria07-asesor');
+    Route::post('/fria07/store', [\App\Http\Controllers\Fria07Controller::class, 'store'])->name('fria07.store');
+    Route::post('/fria07/sign', [\App\Http\Controllers\Fria07Controller::class, 'signAsesor'])->name('fria07.sign');
+    Route::get('/fria07/pdf/{id_asesi}', [\App\Http\Controllers\IA07Controller::class, 'generatePdf'])->name('fria07.pdf');
 
-    Route::get('/hasilasesmen', function () {
-        return view('home/home-asesor/hasil-asesmen');
-    })->name('hasil-asesmen-asesor');
+    Route::get('/tugas-peserta', [TugasPesertaController::class, 'index'])->name('tugas-peserta');
+    Route::post('/tugas-peserta', [TugasPesertaController::class, 'store'])->name('tugas-peserta.store');
+    Route::get('/tugas-peserta/pdf/{id_asesi}', [TugasPesertaController::class, 'generatePdf'])->name('tugas-peserta.pdf');
+    Route::get('/tugas-peserta/download/{id}', [TugasPesertaController::class, 'downloadFile'])->name('tugas-peserta.download');
+    Route::put('/tugas-peserta/status/{id}', [TugasPesertaController::class, 'updateTaskStatus'])->name('tugas-peserta.status');
+
+    Route::get('/hasilasesmen', [HasilAsesmenController::class, 'index'])->name('hasil-asesmen-asesor');
 
     Route::get('/frak02', function () {
         return view('home/home-asesor/frak02-asesor');
@@ -315,9 +391,8 @@ Route::middleware(['role:asesor'])->prefix('asesor')->group(function () {
         return view('home/home-asesor/frak03-asesor');
     })->name('frak03-asesor');
 
-    Route::get('/frak04', function () {
-        return view('home/home-asesor/frak04-asesor');
-    })->name('frak04-asesor');
+    Route::get('/frak04', [FRAK04Controller::class, 'index'])->name('frak04-asesor');
+    Route::get('/frak04/{id_asesi}', [FRAK04Controller::class, 'show'])->name('frak04-asesor.show');
 
     // Aksi Asesor
     Route::get('/aksi/aktif', function () {
@@ -346,6 +421,12 @@ Route::middleware(['role:asesor'])->prefix('asesor')->group(function () {
     })->name('logout');
 });
 
+
+// Global logout route for Jetstream components
+Route::post('/logout', function () {
+    Auth::logout();
+    return redirect('/login');
+})->name('logout');
 
 //Guest (tanpa login)
 Route::get('/', function () {
@@ -384,6 +465,48 @@ Route::get('password/reset', [PasswordResetController::class, 'showResetForm'])-
 Route::post('password/email', [PasswordResetController::class, 'sendResetLinkEmail'])->name('password.email');
 Route::get('password/reset/{token}', [PasswordResetController::class, 'showResetPasswordForm'])->name('password.reset');
 Route::post('password/reset', [PasswordResetController::class, 'resetPassword'])->name('password.update'); // buat isi token
+
+// Test Image Resize
+Route::get('/test-resize', function () {
+    return view('test-resize');
+});
+
+// Manual Image Test
+Route::get('/test-manual-image', function () {
+    return view('test-manual-image');
+});
+
+// URL Test route
+Route::get('/test-url', function () {
+    return view('test-url');
+});
+
+// Debug routes (remove in production)
+Route::get('/debug-quill', function () {
+    return view('debug-quill');
+});
+
+// Test routes (remove in production)
+Route::get('/test-quill', function () {
+    return view('test-quill');
+});
+
+// Quill.js Content Management Routes
+Route::post('/upload-image', [IA02ContentController::class, 'uploadImage'])->name('upload.image');
+Route::post('/save-content', [IA02ContentController::class, 'saveContent'])->name('save.content');
+Route::get('/load-content/{ia02Id}/{contentType?}', [IA02ContentController::class, 'loadContent'])->name('load.content');
+Route::delete('/delete-content/{ia02Id}/{contentType?}', [IA02ContentController::class, 'deleteContent'])->name('delete.content');
+
+// Temporary Image Management Routes
+// Route::post('/upload-temp-image', [TempImageController::class, 'uploadTempImage'])->name('upload.temp.image');
+Route::post('/save-content-with-images', [IA02ContentController::class, 'saveContentWithImages'])->name('save.content.with.images');
+
+// Legacy CKEditor routes (keep for backward compatibility)
+Route::post('/save-instruksi-kerja', [HomeController::class, 'saveInstruksiKerja'])->name('save.instruksi');
+
+// Emergency file upload route without middleware (temporary fix for serialization issue)
+Route::post('/emergency-tugas-upload', [FileUploadController::class, 'uploadTask'])->name('emergency.tugas.store');
+Route::get('/test-upload-method', [FileUploadController::class, 'uploadTask'])->name('test.upload');
 
 // Page informasi
 Route::get('/panduan', function () {
